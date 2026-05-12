@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Systemize — Family Dashboard</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-hover: #1a1a1a;
+    --border: #252525;
+    --text: #e5e5e5;
+    --text-muted: #888;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.15);
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.1);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.1);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.1);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59, 130, 246, 0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  .header .badge {
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--green-bg);
+    color: var(--green);
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Metric Cards */
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .metric-card.full {
+    grid-column: 1 / -1;
+  }
+  .metric-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .metric-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .metric-value.danger { color: var(--red); }
+  .metric-value.warning { color: var(--amber); }
+  .metric-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Progress Bar */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .progress-header span {
+    font-size: 13px;
+  }
+  .progress-header .label { color: var(--text-muted); }
+  .progress-header .value { font-weight: 600; }
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .progress-dates {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  /* Debt List */
+  .debt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .debt-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .debt-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .debt-icon.car { background: var(--blue-bg); }
+  .debt-icon.card { background: var(--amber-bg); }
+  .debt-icon.loan { background: var(--red-bg); }
+  .debt-info { flex: 1; min-width: 0; }
+  .debt-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .debt-detail {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .debt-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .debt-balance {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    font-family: var(--font-mono);
+  }
+  .debt-apr {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .debt-apr.zero { color: var(--green); }
+  .debt-apr.high { color: var(--red); }
+  .debt-apr.medium { color: var(--amber); }
+  .expiry-tag {
+    font-size: 10px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-top: 4px;
+  }
+
+  /* Upcoming List */
+  .upcoming-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .upcoming-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .upcoming-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .upcoming-dot.urgent { background: var(--red); }
+  .upcoming-dot.warning { background: var(--amber); }
+  .upcoming-dot.info { background: var(--blue); }
+  .upcoming-text { flex: 1; font-size: 13px; }
+  .upcoming-date {
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  /* Insurance Grid */
+  .insurance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .insurance-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .insurance-card .type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .insurance-card .provider {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .insurance-card .detail {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1;
+    padding: 8px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    font-family: var(--font);
+  }
+  .tab.active {
+    background: var(--accent-glow);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* Refresh */
+  .refresh {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 24px;
+    padding: 10px;
+  }
+  .refresh-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <h1>Systemize</h1>
+    <span class="badge">Live</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview')">Overview</button>
+    <button class="tab" onclick="switchTab('debt')">Debt</button>
+    <button class="tab" onclick="switchTab('life')">Life</button>
+  </div>
+
+  <!-- Overview Tab -->
+  <div id="tab-overview">
+    <div class="metrics">
+      <div class="metric-card full">
+        <div class="metric-label">Net Worth</div>
+        <div class="metric-value">—</div>
+        <div class="metric-sub">Connect Google Sheets for live data</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Total Debt</div>
+        <div class="metric-value danger">£67,000</div>
+        <div class="metric-sub">5 active debts</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Monthly Interest</div>
+        <div class="metric-value warning">£372</div>
+        <div class="metric-sub">Mostly 0% rates</div>
+      </div>
+    </div>
+
+    <!-- Freedom Progress -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="label">Debt Freedom Progress</span>
+        <span class="value">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="progress-dates">
+        <span>Started: May 2026</span>
+        <span>Target: ~2029</span>
+      </div>
+    </div>
+
+    <!-- Upcoming -->
+    <div class="section">
+      <div class="section-title">⚠️ Requires Attention</div>
+      <div class="upcoming-list">
+        <div class="upcoming-item">
+          <div class="upcoming-dot urgent"></div>
+          <div class="upcoming-text">Loki insurance claim — ~£400 documentation needed</div>
+          <div class="upcoming-date">Now</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-dot warning"></div>
+          <div class="upcoming-text">Google Sheets OAuth setup — dashboard connection pending</div>
+          <div class="upcoming-date">1 step</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-dot info"></div>
+          <div class="upcoming-text">Woodcomb Junior application window opens</div>
+          <div class="upcoming-date">Sep 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debt Tab -->
+  <div id="tab-debt" style="display:none">
+    <div class="section">
+      <div class="section-title">Debt Breakdown</div>
+      <div class="debt-list">
+        <div class="debt-item">
+          <div class="debt-icon car">🚗</div>
+          <div class="debt-info">
+            <div class="debt-name">Car Loan</div>
+            <div class="debt-detail">~7.9% APR · £450/mo min</div>
+          </div>
+          <div class="debt-right">
+            <div class="debt-balance">£28,000</div>
+            <div class="debt-apr medium">7.9%</div>
+          </div>
+        </div>
+        <div class="debt-item">
+          <div class="debt-icon loan">📋</div>
+          <div class="debt-info">
+            <div class="debt-name">Personal Loan</div>
+            <div class="debt-detail">~12.5% APR · £380/mo min</div>
+          </div>
+          <div class="debt-right">
+            <div class="debt-balance">£18,000</div>
+            <div class="debt-apr medium">12.5%</div>
+          </div>
+        </div>
+        <div class="debt-item">
+          <div class="debt-icon card">💳</div>
+          <div class="debt-info">
+            <div class="debt-name">Credit Card A</div>
+            <div class="debt-detail">0% promotional · £95/mo min</div>
+            <span class="expiry-tag">⚠️ Expires Mar 2027</span>
+          </div>
+          <div class="debt-right">
+            <div class="debt-balance">£9,500</div>
+            <div class="debt-apr zero">0%</div>
+          </div>
+        </div>
+        <div class="debt-item">
+          <div class="debt-icon card">💳</div>
+          <div class="debt-info">
+            <div class="debt-name">Credit Card B</div>
+            <div class="debt-detail">0% promotional · £72/mo min</div>
+            <span class="expiry-tag">⚠️ Expires Nov 2026</span>
+          </div>
+          <div class="debt-right">
+            <div class="debt-balance">£7,200</div>
+            <div class="debt-apr zero">0%</div>
+          </div>
+        </div>
+        <div class="debt-item">
+          <div class="debt-icon card">💳</div>
+          <div class="debt-info">
+            <div class="debt-name">Credit Card C</div>
+            <div class="debt-detail">0% promotional · £43/mo min</div>
+            <span class="expiry-tag">⚠️ Expires Jun 2027</span>
+          </div>
+          <div class="debt-right">
+            <div class="debt-balance">£4,300</div>
+            <div class="debt-apr zero">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Avalanche Payoff Strategy</div>
+      <div class="debt-list">
+        <div class="debt-item">
+          <div class="debt-icon loan" style="font-size:14px">1</div>
+          <div class="debt-info">
+            <div class="debt-name">Personal Loan — Priority 1</div>
+            <div class="debt-detail">Highest APR. Pay this down first.</div>
+          </div>
+          <div class="debt-right">
+            <div class="debt-balance">£18,000</div>
+            <div class="debt-apr medium">12.5%</div>
+          </div>
+        </div>
+        <div class="debt-item">
+          <div class="debt-icon car" style="font-size:14px">2</div>
+          <div class="debt-info">
+            <div class="debt-name">Car Loan — Priority 2</div>
+            <div class="debt-detail">Second highest interest cost.</div>
+          </div>
+          <div class="debt-right">
+            <div class="debt-balance">£28,000</div>
+            <div class="debt-apr medium">7.9%</div>
+          </div>
+        </div>
+        <div class="debt-item">
+          <div class="debt-icon card" style="font-size:14px">3-5</div>
+          <div class="debt-info">
+            <div class="debt-name">Credit Cards — Priority 3-5</div>
+            <div class="debt-detail">All at 0%. Clear before expiry dates. Watch the Nov 2026 deadline.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Life Tab -->
+  <div id="tab-life" style="display:none">
+    <div class="section">
+      <div class="section-title">Insurance Policies</div>
+      <div class="insurance-grid">
+        <div class="insurance-card">
+          <div class="type">🦷 Dental</div>
+          <div class="provider">Company (Gid)</div>
+          <div class="detail">Highest cover tier</div>
+        </div>
+        <div class="insurance-card">
+          <div class="type">🏥 Health</div>
+          <div class="provider">Company (Gid)</div>
+          <div class="detail">Highest plan level</div>
+        </div>
+        <div class="insurance-card">
+          <div class="type">❤️ Life</div>
+          <div class="provider">Vitality</div>
+          <div class="detail">Gid + Courtney</div>
+        </div>
+        <div class="insurance-card">
+          <div class="type">🐕 Pet</div>
+          <div class="provider">LVPET</div>
+          <div class="detail">Loki · Claim pending</div>
+        </div>
+        <div class="insurance-card">
+          <div class="type">🚗 Car</div>
+          <div class="provider">TBD</div>
+          <div class="detail">Details needed</div>
+        </div>
+        <div class="insurance-card">
+          <div class="type">🏠 Home</div>
+          <div class="provider">TBD</div>
+          <div class="detail">Details needed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Life Admin</div>
+      <div class="upcoming-list">
+        <div class="upcoming-item">
+          <div class="upcoming-dot info"></div>
+          <div class="upcoming-text">🐕 Loki flea treatment — monthly</div>
+          <div class="upcoming-date">Check</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-dot info"></div>
+          <div class="upcoming-text">💊 Loki dewormer — quarterly</div>
+          <div class="upcoming-date">Check</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-dot info"></div>
+          <div class="upcoming-text">💉 Loki vaccinations — annual</div>
+          <div class="upcoming-date">Need date</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-dot info"></div>
+          <div class="upcoming-text">🏫 Woodcomb Junior application</div>
+          <div class="upcoming-date">Sep–Jan</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="upcoming-dot info"></div>
+          <div class="upcoming-text">🚗 Car MOT & service</div>
+          <div class="upcoming-date">Need dates</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loki Claim Callout -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="label">🐕 Loki Insurance Claim — LVPET</span>
+        <span class="value warning">~£400 pending</span>
+      </div>
+      <div class="debt-detail" style="font-size:12px; color: var(--text-muted); line-height:1.5">
+        Disease treatment claim. Submit documentation: vet invoices + LVPET claim form.<br>
+        Weekly reminder active (Mondays 9am).
+      </div>
+    </div>
+  </div>
+
+  <div class="refresh">
+    <div class="refresh-dot"></div>
+    Dashboard ready · Waiting for Google Sheets connection
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[onclick="switchTab('${tab}')"]`).classList.add('active');
+
+  ['overview', 'debt', 'life'].forEach(id => {
+    document.getElementById('tab-' + id).style.display = id === tab ? 'block' : 'none';
+  });
+}
+
+// Swipe support for mobile
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) < 50) return;
+  const tabs = ['overview', 'debt', 'life'];
+  const current = tabs.findIndex(id => document.getElementById('tab-' + id).style.display !== 'none');
+  const next = diff > 0 ? Math.min(current + 1, tabs.length - 1) : Math.max(current - 1, 0);
+  switchTab(tabs[next]);
+});
+</script>
+</body>
+</html>

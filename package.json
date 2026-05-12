@@ -1,0 +1,11 @@
+{
+  "name": "systemize-life",
+  "version": "1.0.0",
+  "description": "Family Operating System — debt tracking, insurance register, life admin dashboard",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  },
+  "keywords": ["finance", "family", "dashboard", "debt"],
+  "license": "MIT"
+}
